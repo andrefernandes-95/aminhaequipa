@@ -1,0 +1,151 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 Int                 @id @default(autoincrement())
+  username           String
+  email              String              @unique
+  memberships        TeamMember[]
+  createdAt          DateTime            @default(now())
+  password           String
+  emailVerified      Boolean             @default(false)
+  emailVerifications EmailVerification[]
+  refreshTokens      RefreshToken[]
+}
+
+model EmailVerification {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Team {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  subdomain String @unique
+
+  memberships TeamMember[]
+  branding    TeamBranding?
+
+  createdAt             DateTime              @default(now())
+  publicationCategories PublicationCategory[]
+  publications          Publication[]
+}
+
+model TeamBranding {
+  id     Int @id @default(autoincrement())
+  teamId Int @unique
+
+  primaryColor   String?
+  secondaryColor String?
+  logoUrl        String?
+  heroImageUrl   String?
+  heroTitle      String?
+  heroSubtitle   String?
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
+// Pivot Table for many-to-many
+model TeamMember {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  teamId   Int
+  role     TeamRole
+  joinedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId])
+  @@index([teamId])
+}
+
+enum TeamRole {
+  OWNER
+  ADMIN
+  COACH
+  PLAYER
+  FAN
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  token     String    @unique
+  userId    Int
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+enum PublicationType {
+  POST
+  PAGE
+}
+
+enum PublicationCategoryType {
+  POST
+  PAGE
+}
+
+model PublicationCategory {
+  id   Int                     @id @default(autoincrement())
+  name String
+  slug String
+  type PublicationCategoryType
+
+  teamId Int?
+  team   Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime      @default(now())
+  publications Publication[]
+
+  @@unique([slug, type, teamId])
+}
+
+model Publication {
+  id    Int             @id @default(autoincrement())
+  title String
+  slug  String          @unique
+  body  String
+  type  PublicationType
+
+  categoryId Int
+  category   PublicationCategory @relation(fields: [categoryId], references: [id])
+
+  teamId Int?
+  team   Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  parentId Int?
+  parent   Publication?  @relation("PageHierarchy", fields: [parentId], references: [id])
+  children Publication[] @relation("PageHierarchy")
+
+  published   Boolean
+  publishedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([slug, teamId])
+  @@index([type])
+}
