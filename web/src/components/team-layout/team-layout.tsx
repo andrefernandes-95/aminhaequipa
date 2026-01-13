@@ -1,4 +1,6 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, redirect } from 'react-router-dom';
+import { useMe } from '../../hooks/useMe';
+import { useCanAccessTeamBackoffice } from '../../hooks/useCanAccessTeamBackoffice';
 
 interface Props {
   teamSubdomain: string;

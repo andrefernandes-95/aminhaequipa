@@ -13,6 +13,10 @@ import { getSubdomain } from '../../utils/subdomain.utils';
 import TeamLayout from '../team-layout/team-layout';
 import TeamDashboard from '../team-dashboard/team-dashboard';
 import CustomizeTeamPage from '../../pages/customize-team.page';
+import PostCategoriesPage from '../../pages/backoffice/post-categories/post-categories.page';
+import PostCategoryFormPage from '../../pages/backoffice/post-categories/create-post-category.page';
+import PostsPage from '../../pages/backoffice/posts/posts.page';
+import PostFormPage from '../../pages/backoffice/posts/create-post.page';
 
 export default function Routes() {
   const subdomain = getSubdomain();
@@ -25,11 +29,25 @@ export default function Routes() {
             <Route path="/*" element={<TeamLayout teamSubdomain={subdomain} />}>
               <Route path={TeamAppRoutes.Login.replace('/', '')} element={<LoginPage />} />
               <Route index element={<TeamPage teamSubdomain={subdomain} />} />
-              <Route path={TeamAppRoutes.Dashboard.replace('/', '')} element={<TeamDashboard />}>
-                <Route
-                  path={TeamAppRoutes.CustomizeTeam.replace('/', '')}
-                  element={<CustomizeTeamPage />}
-                />
+
+              {/* Protected user pages */}
+              <Route element={<ProtectedRoute />}>
+                <Route path={TeamAppRoutes.Dashboard.replace('/', '')} element={<TeamDashboard />}>
+                  <Route
+                    path={TeamAppRoutes.CustomizeTeam.replace('/', '')}
+                    element={<CustomizeTeamPage />}
+                  />
+                  <Route path={TeamAppRoutes.PostCategories.replace('/', '')}>
+                    <Route index element={<PostCategoriesPage />} />
+                    <Route path="create" element={<PostCategoryFormPage />} />
+                    <Route path=":id/edit" element={<PostCategoryFormPage />} />
+                  </Route>
+                  <Route path={TeamAppRoutes.Posts.replace('/', '')}>
+                    <Route index element={<PostsPage />} />
+                    <Route path="create" element={<PostFormPage />} />
+                    <Route path=":id/edit" element={<PostFormPage />} />
+                  </Route>
+                </Route>
               </Route>
             </Route>
           </>

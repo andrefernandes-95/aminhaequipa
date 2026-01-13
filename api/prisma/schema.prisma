@@ -46,9 +46,12 @@ model Team {
   memberships TeamMember[]
   branding    TeamBranding?
 
-  createdAt             DateTime              @default(now())
-  publicationCategories PublicationCategory[]
-  publications          Publication[]
+  createdAt      DateTime       @default(now())
+  pageCategories PageCategory[]
+  pages          Page[]
+  postCategories PostCategory[]
+  posts          Post[]
+  uploads        Uploads[]
 }
 
 model TeamBranding {
@@ -98,54 +101,94 @@ model RefreshToken {
   user      User      @relation(fields: [userId], references: [id])
 }
 
-enum PublicationType {
-  POST
-  PAGE
-}
-
-enum PublicationCategoryType {
-  POST
-  PAGE
-}
-
-model PublicationCategory {
-  id   Int                     @id @default(autoincrement())
+model PageCategory {
+  id   Int    @id @default(autoincrement())
   name String
   slug String
-  type PublicationCategoryType
 
   teamId Int?
   team   Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  createdAt    DateTime      @default(now())
-  publications Publication[]
+  pages Page[]
 
-  @@unique([slug, type, teamId])
+  createdAt DateTime @default(now())
+
+  @@unique([slug, teamId])
 }
 
-model Publication {
-  id    Int             @id @default(autoincrement())
+model Page {
+  id    Int    @id @default(autoincrement())
   title String
-  slug  String          @unique
+  slug  String @unique
   body  String
-  type  PublicationType
 
   categoryId Int
-  category   PublicationCategory @relation(fields: [categoryId], references: [id])
+  category   PageCategory @relation(fields: [categoryId], references: [id])
 
   teamId Int?
   team   Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   parentId Int?
-  parent   Publication?  @relation("PageHierarchy", fields: [parentId], references: [id])
-  children Publication[] @relation("PageHierarchy")
+  parent   Page?  @relation("PageHierarchy", fields: [parentId], references: [id])
+  children Page[] @relation("PageHierarchy")
 
-  published   Boolean
+  published Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([slug, teamId])
+}
+
+model PostCategory {
+  id   Int    @id @default(autoincrement())
+  name String
+  slug String
+
+  teamId Int?
+  team   Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  posts Post[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([slug, teamId])
+}
+
+model Post {
+  id          Int     @id @default(autoincrement())
+  title       String
+  slug        String
+  description String?
+  coverImage  String?
+  body        String
+
+  postCategoryId Int?
+  postCategory   PostCategory? @relation(fields: [postCategoryId], references: [id], onDelete: Cascade)
+
+  teamId Int?
+  team   Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  published   Boolean   @default(false)
   publishedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([slug, teamId])
-  @@index([type])
+  @@index([publishedAt])
+}
+
+model Uploads {
+  id        Int      @id @default(autoincrement())
+  teamId    Int
+  url       String
+  mimeType  String
+  size      Int
+  filename  String
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
 }

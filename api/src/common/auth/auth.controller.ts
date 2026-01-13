@@ -2,11 +2,13 @@ import {
   Body,
   Controller,
   Get,
+  Param,
   Post,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { type Response, type Request } from 'express';
+import { TeamRole } from 'generated/prisma/enums';
 import { AuthService } from 'src/common/auth/auth.service';
 import { CurrentUser } from 'src/common/auth/decorators/current-user.decorator';
 import { LoginDto } from 'src/common/auth/dtos/auth.dto';
@@ -54,5 +56,18 @@ export class AuthController {
   async logout(@Body('refreshToken') refreshToken: string) {
     await this.authService.logout(refreshToken);
     return { success: true };
+  }
+
+  @Get('can-access-backoffice/:subdomain')
+  async canAccess(
+    @Param('subdomain') subdomain: string,
+    @Param() params: any,
+    @Param() body: any,
+    @Param('user') user: any,
+  ) {
+    // user is injected by JwtGuard
+    const userId = (body || params || user)?.userId; // depending on your JwtGuard setup
+
+    return this.authService.canAccessBackoffice(userId, subdomain);
   }
 }

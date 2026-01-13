@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../data/api';
 import { ApiRoutes } from '../data/constants/api-routes';
-import type { User } from '../models/user';
+import type { User } from '../data/models/user';
 
 export function useMe() {
   return useQuery<User>({

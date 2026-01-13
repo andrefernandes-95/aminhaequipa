@@ -14,7 +14,7 @@ export class UpdateTeamBrandingDto {
   logoUrl?: string;
 
   @IsOptional()
-  @IsUrl()
+  @IsString()
   heroImageUrl?: string;
 
   @IsOptional()

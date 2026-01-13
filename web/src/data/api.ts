@@ -1,5 +1,6 @@
 import axios, { type AxiosRequestConfig } from 'axios';
 import { ApiRoutes } from './constants/api-routes';
+import { getSubdomain } from '../utils/subdomain.utils';
 
 const api = axios.create({
   baseURL: 'http://localhost:5005',
@@ -11,6 +12,15 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken');
   if (token && config.headers) {
     config.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Automatically attach current team slug as a header
+api.interceptors.request.use((config) => {
+  const teamSlug = getSubdomain(); // get from current browser URL
+  if (teamSlug) {
+    config.headers['X-Team-Slug'] = teamSlug;
   }
   return config;
 });

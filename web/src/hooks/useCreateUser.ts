@@ -2,7 +2,7 @@ import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { ApiRoutes } from '../data/constants/api-routes';
 import { api } from '../data/api';
-import type { User } from '../models/user';
+import type { User } from '../data/models/user';
 
 export interface CreateUserInput {
   username: string;

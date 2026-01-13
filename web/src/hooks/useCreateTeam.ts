@@ -2,7 +2,7 @@ import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { ApiRoutes } from '../data/constants/api-routes';
 import { api } from '../data/api';
-import type { Team } from '../models/team';
+import type { Team } from '../data/models/team';
 
 export interface CreateTeamInput {
   name: string;

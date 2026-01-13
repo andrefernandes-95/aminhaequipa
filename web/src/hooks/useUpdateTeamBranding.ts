@@ -2,9 +2,17 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../data/api';
 
 export interface UpdateTeamBrandingPayload {
-  name: string;
-  primaryColor: string;
-  description?: string;
+  primaryColor?: string;
+
+  secondaryColor?: string;
+
+  logoUrl?: string;
+
+  heroImageUrl?: string | undefined | null;
+
+  heroTitle?: string;
+
+  heroSubtitle?: string;
 }
 
 export function useUpdateTeamBranding(teamId: number) {

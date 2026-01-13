@@ -5,6 +5,8 @@ import { AppRoutes } from '../data/constants/app-routes';
 import TeamHero from '../components/team/team-hero/team-hero';
 import TeamNavbar from '../components/team/team-navbar/team-navbar';
 import TeamSecondaryNavbar from '../components/team/team-secondary-navbar/team-secondary-navbar';
+import LatestNews from '../components/latest-news/latest-news';
+import LatestNewsContainer from '../components/latest-news-container/latest-news-container';
 
 interface Props {
   teamSubdomain: string;
@@ -32,6 +34,7 @@ export default function TeamPage({ teamSubdomain }: Props) {
     <Box>
       <TeamNavbar />
       <TeamHero />
+      <LatestNewsContainer />
     </Box>
   );
 }

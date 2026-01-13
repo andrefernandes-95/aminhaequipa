@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../data/api';
 import { ApiRoutes } from '../data/constants/api-routes';
-import type { Team } from '../models/team';
+import type { Team } from '../data/models/team';
 
 export function useGetTeamBySubdomain(subdomain: string) {
   return useQuery<Team>({

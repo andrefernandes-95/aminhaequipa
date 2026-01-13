@@ -12,4 +12,8 @@ export const TeamAppRoutes = {
   Dashboard: '/dashboard',
   Login: '/login',
   CustomizeTeam: '/customize-team',
+  PostCategories: '/post-categories',
+  CreatePostCategories: '/post-categories/create',
+  Posts: '/posts',
+  CreatePost: '/posts/create',
 };

@@ -3,16 +3,19 @@ import { useEffect, useState } from 'react';
 import { useUpdateTeamBranding } from '../hooks/useUpdateTeamBranding';
 import { useGetTeamBySubdomain } from '../hooks/useGetTeamBySubdomain';
 import { getSubdomain } from '../utils/subdomain.utils';
+import ImageUploads from '../components/image-uploads/image-uploads';
 
 export default function CustomizeTeamPage() {
   const subdomain = getSubdomain() as string;
   const { data: team, isLoading } = useGetTeamBySubdomain(subdomain);
 
+  const [imageUploadsOpen, setImageUploadsOpen] = useState(false);
+
   const [teamName, setTeamName] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#24ab21');
   const [heroTitle, setHeroTitle] = useState('');
   const [heroSubtitle, setHeroSubtitle] = useState('');
-  const [heroImage, setHeroImage] = useState<File | null>(null);
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null | undefined>(null);
 
   const { mutate, isPending } = useUpdateTeamBranding(team?.id as number);
 
@@ -24,22 +27,18 @@ export default function CustomizeTeamPage() {
     setPrimaryColor(team?.branding?.primaryColor ?? '#24ab21');
     setHeroTitle(team?.branding?.heroTitle ?? '');
     setHeroSubtitle(team?.branding?.heroSubtitle ?? '');
+    setHeroImageUrl(team?.branding?.heroImageUrl);
   }, [team]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const formData = new FormData();
-    formData.append('name', teamName);
-    formData.append('primaryColor', primaryColor);
-    formData.append('heroTitle', heroTitle);
-    formData.append('heroSubtitle', heroSubtitle);
-
-    if (heroImage) {
-      formData.append('heroImage', heroImage);
-    }
-
-    mutate(formData as any);
+    mutate({
+      primaryColor,
+      heroTitle,
+      heroSubtitle,
+      heroImageUrl,
+    });
   };
 
   if (isLoading) {
@@ -97,20 +96,20 @@ export default function CustomizeTeamPage() {
           />
 
           {/* IMAGE UPLOAD */}
-          {Boolean(team?.branding?.heroImageUrl?.length! > 0) && (
-            <img src={team?.branding?.heroImageUrl} width="128" />
-          )}
-          <Button variant="outlined" component="label">
-            Upload Hero Image
-            <input
-              hidden
-              type="file"
-              accept="image/*"
-              onChange={(e) => setHeroImage(e.target.files?.[0] ?? null)}
-            />
+
+          <Button variant="outlined" component="label" onClick={() => setImageUploadsOpen(true)}>
+            Selecionar imagem de cabeçalho
           </Button>
 
-          {heroImage && <Typography variant="caption">Selected: {heroImage.name}</Typography>}
+          <ImageUploads
+            open={imageUploadsOpen}
+            onClose={() => setImageUploadsOpen(false)}
+            onImageSelected={function (url: string): void {
+              setHeroImageUrl(url);
+            }}
+          />
+
+          {heroImageUrl && <img src={heroImageUrl} width="512" />}
 
           <Button type="submit" variant="contained" disabled={isPending}>
             {isPending ? <CircularProgress size={20} /> : 'Save changes'}

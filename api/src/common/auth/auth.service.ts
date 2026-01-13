@@ -4,6 +4,7 @@ import * as jwt from 'jsonwebtoken';
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { AppConstants } from 'src/common/constants/app.constants';
+import { TeamRole } from 'generated/prisma/enums';
 
 @Injectable()
 export class AuthService {
@@ -82,5 +83,21 @@ export class AuthService {
       where: { token: refreshToken },
       data: { revokedAt: new Date() },
     });
+  }
+
+  async canAccessBackoffice(userId: number, subdomain: string) {
+    if (!userId) {
+      throw new UnauthorizedException();
+    }
+
+    const membership = await this.prisma.teamMember.findFirst({
+      where: {
+        team: { subdomain },
+        userId,
+        role: { in: [TeamRole.OWNER, TeamRole.ADMIN] },
+      },
+    });
+
+    return { canAccess: !!membership };
   }
 }

@@ -42,7 +42,7 @@ export default function TeamHero({}: TeamHeroProps) {
             gutterBottom
             sx={{ fontSize: { xs: '3rem', md: '3rem' } }}
           >
-            {team?.name}
+            {team?.branding?.heroTitle}
           </Typography>
           <Typography
             variant="h5"

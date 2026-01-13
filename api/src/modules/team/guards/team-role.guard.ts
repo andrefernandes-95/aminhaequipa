@@ -29,7 +29,7 @@ export class TeamRoleGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const userId = request.user?.userId;
     const teamId = Number(request.params.teamId);
-    console.log(request.user);
+
     if (!userId || !teamId) {
       throw new ForbiddenException('Missing user or team id');
     }
@@ -50,7 +50,6 @@ export class TeamRoleGuard implements CanActivate {
     if (!requiredRoles.includes(membership.role)) {
       throw new ForbiddenException('Insufficient team permissions');
     }
-
     return true;
   }
 }
